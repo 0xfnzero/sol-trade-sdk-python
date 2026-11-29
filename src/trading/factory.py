@@ -72,6 +72,7 @@ def _pumpfun_bonding_to_builder_params(
     quote_mint: Any = None,
     observed_trade_creator: Any = None,
     fee_sharing_creator_vault_if_active: Any = None,
+    block0_fee: Any = None,
 ):
     """将 `BondingCurveAccount` 等运行时对象映射为 `pumpfun_builder.PumpFunParams`。"""
     from .. import _parser_exact_integer
@@ -98,6 +99,9 @@ def _pumpfun_bonding_to_builder_params(
     creator_pk = _to_pubkey(creator_raw) if creator_raw is not None else Pubkey.default()
 
     return PfbParams(
+        block0_fee=block0_fee,
+        created_at_slot=getattr(bonding_curve,"created_at_slot",0),
+        tax_exempt_creator=_to_pubkey(getattr(bonding_curve,"tax_exempt_creator",bytes(32))),
         bonding_curve_account=bonding_pk,
         virtual_token_reserves=_parser_exact_integer(getattr(bonding_curve, "virtual_token_reserves", 0), "virtual_token_reserves"),
         virtual_sol_reserves=_parser_exact_integer(getattr(bonding_curve, "virtual_sol_reserves", 0), "virtual_sol_reserves"),
@@ -148,6 +152,7 @@ class PumpFunExecutor(TradeExecutor):
         from ..instruction.pumpfun_builder import build_buy_instructions as pfb_buy, _effective_quote_mint
 
         pfb_params = _pumpfun_bonding_to_builder_params(
+            block0_fee=params.get("block0_fee"),
             bonding_curve=params["bonding_curve"],
             creator_vault=params["creator_vault"],
             associated_bonding_curve=params["associated_bonding_curve"],
@@ -187,6 +192,7 @@ class PumpFunExecutor(TradeExecutor):
 
         close_tok = bool(params.get("close_token_account", False))
         pfb_params = _pumpfun_bonding_to_builder_params(
+            block0_fee=params.get("block0_fee"),
             bonding_curve=params["bonding_curve"],
             creator_vault=params["creator_vault"],
             associated_bonding_curve=params["associated_bonding_curve"],

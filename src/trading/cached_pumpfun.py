@@ -1,3 +1,4 @@
+from ..common.pump_block0 import PumpBlock0Fee
 """Current fee-program schedule and exact-in quote; frozen state, no RPC."""
 from dataclasses import dataclass
 from solders.pubkey import Pubkey
@@ -61,6 +62,7 @@ class CachedPumpFunState:
     sell_fees: PumpFunCurrentFees
     token_program: Pubkey
     quote_token_program: Pubkey
+    block0_fee: PumpBlock0Fee | None = None
 
 def cached_pumpfun(snapshot,hint,context):
     raw=snapshot.get(hint.pool,context,PUMPFUN_PROGRAM_ID).data
@@ -90,7 +92,7 @@ def cached_pumpfun(snapshot,hint,context):
     buy=decode_pumpfun_current_fees(data,quote,cap(supply),override)
     sell=decode_pumpfun_current_fees(data,quote,cap(supply if curve.is_mayhem_mode else 1_000_000_000_000_000),override)
     snapshot.assert_usable()
-    return CachedPumpFunState(curve,mint,quote,buy,sell,mints[0].owner,mints[1].owner)
+    return CachedPumpFunState(curve,mint,quote,buy,sell,mints[0].owner,mints[1].owner,PumpBlock0Fee.from_global_account_data(global_data,context.slot) if len(global_data)>=1096 else None)
 
 @dataclass(frozen=True)
 class CachedPumpFunQuote:
@@ -99,10 +101,13 @@ class CachedPumpFunQuote:
     minimum_net_amount_out: int
     fees: PumpFunCurrentFees
 
-def quote_cached_pumpfun_exact_in(state,amount,buy,slippage_bps=0):
+def quote_cached_pumpfun_exact_in(state,amount,buy,slippage_bps=0,payer=None):
     unsigned(amount)
     if not amount or type(buy) is not bool or type(slippage_bps) is not int or not 0<=slippage_bps<=9999:raise ValueError('Invalid PumpFun exact-in request')
     c=state.curve;f=state.buy_fees if buy else state.sell_fees;creator=0 if c.creator==bytes(32) else f.creator_fee_bps
+    if state.block0_fee:
+        tax=state.block0_fee.effective_bps(c.created_at_slot,Pubkey.from_bytes(c.tax_exempt_creator),payer or Pubkey.default())
+        f=PumpFunCurrentFees(f.protocol_fee_bps+tax,f.creator_fee_bps)
     for value in (c.virtual_token_reserves,c.virtual_sol_reserves,c.real_token_reserves,f.protocol_fee_bps,f.creator_fee_bps):unsigned(value)
     if c.complete or not c.virtual_token_reserves or not c.virtual_sol_reserves or f.protocol_fee_bps+f.creator_fee_bps>10000:raise ValueError('Invalid PumpFun quote state')
     if buy:
@@ -130,7 +135,7 @@ def _prepare_cached_pumpfun_route_leg(snapshot,hint,context,payer,amount,slippag
     if payer==Pubkey.default():raise ValueError('Missing PumpFun payer')
     s=cached_pumpfun(snapshot,hint,context)
     if s.quote==WSOL and not allow_native:raise ValueError('PumpFun native quote requires cached trade settlement')
-    buy=hint.input_mint==s.quote;q=quote_cached_pumpfun_exact_in(s,amount,buy,slippage_bps)
+    buy=hint.input_mint==s.quote;q=quote_cached_pumpfun_exact_in(s,amount,buy,slippage_bps,payer)
     if str(s.mint).endswith('pump') and s.token_program!=token2022:raise ValueError('PumpFun mint suffix and token program mismatch')
     raw=snapshot.get(hint.pool,context,PUMPFUN_PROGRAM_ID).data
     if len(raw)>=125 and raw[124]!=0:
@@ -146,7 +151,7 @@ def _prepare_cached_pumpfun_route_leg(snapshot,hint,context,payer,amount,slippag
             if key!=Pubkey.default():return key
         raise ValueError('Missing PumpFun current fee recipient')
     recipient=first(483 if s.curve.is_mayhem_mode else 41,1);buyback=first(741,8)
-    p=ix.PumpFunParams(bonding_curve_account=hint.pool,virtual_token_reserves=s.curve.virtual_token_reserves,virtual_sol_reserves=s.curve.virtual_sol_reserves,real_token_reserves=s.curve.real_token_reserves,creator=creator,is_mayhem_mode=s.curve.is_mayhem_mode,is_cashback_coin=s.curve.is_cashback_coin,creator_vault=vault,fee_sharing_creator_vault_if_active=active,token_program=s.token_program,fee_recipient=recipient,quote_mint=s.quote,curve_quote_mint=s.quote)
+    p=ix.PumpFunParams(block0_fee=s.block0_fee,created_at_slot=s.curve.created_at_slot,tax_exempt_creator=Pubkey.from_bytes(s.curve.tax_exempt_creator),bonding_curve_account=hint.pool,virtual_token_reserves=s.curve.virtual_token_reserves,virtual_sol_reserves=s.curve.virtual_sol_reserves,real_token_reserves=s.curve.real_token_reserves,creator=creator,is_mayhem_mode=s.curve.is_mayhem_mode,is_cashback_coin=s.curve.is_cashback_coin,creator_vault=vault,fee_sharing_creator_vault_if_active=active,token_program=s.token_program,fee_recipient=recipient,quote_mint=s.quote,curve_quote_mint=s.quote)
     version=ix.PumpFunVersion(hint.pumpfun_version or ix.PumpFunVersion.V3)
     if version == ix.PumpFunVersion.V3:
         p.quote_token_program=s.quote_token_program

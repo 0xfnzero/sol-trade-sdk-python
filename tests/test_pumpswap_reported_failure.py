@@ -82,9 +82,9 @@ def test_reported_failure_keeps_current_fee_recipients(mayhem, buy):
                    input_mint=p.quote_mint if buy else p.base_mint,
                    output_mint=p.base_mint if buy else p.quote_mint)
     ix = next(ix for ix in build(args) if ix.program_id == ps.PUMPSWAP_PROGRAM)
-    assert ix.accounts[9].pubkey == key(9)
+    assert ix.accounts[9].pubkey == ps.rotate_pump_fee_recipient(key(9))
     assert ix.accounts[-2].pubkey == key(24)
-    assert ix.accounts[10].pubkey == ps.get_associated_token_address(key(9), p.quote_mint, p.quote_token_program)
+    assert ix.accounts[10].pubkey == ps.get_associated_token_address(ps.rotate_pump_fee_recipient(key(9)), p.quote_mint, p.quote_token_program)
     assert ix.accounts[-1].pubkey == ps.get_associated_token_address(key(24), p.quote_mint, p.quote_token_program)
 
 

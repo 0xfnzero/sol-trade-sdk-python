@@ -203,6 +203,9 @@ class PumpFunInstructionBuilder(InstructionBuilder):
         bc = protocol_params.bonding_curve
         assoc = protocol_params.associated_bonding_curve
         return PfbParams(
+            block0_fee=protocol_params.block0_fee,
+            created_at_slot=bc.created_at_slot,
+            tax_exempt_creator=bc.tax_exempt_creator if isinstance(bc.tax_exempt_creator,Pubkey) else Pubkey.from_bytes(bc.tax_exempt_creator),
             version=protocol_params.version,
             quote_token_program=protocol_params.quote_token_program,
             minimum_output_amount=protocol_params.minimum_output_amount,

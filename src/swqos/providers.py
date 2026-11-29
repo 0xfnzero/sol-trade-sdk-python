@@ -35,7 +35,6 @@ logger = logging.getLogger(__name__)
 class SwqosType(Enum):
     """SWQOS service provider types"""
     JITO = "Jito"
-    NEXT_BLOCK = "NextBlock"
     ZERO_SLOT = "ZeroSlot"
     TEMPORAL = "Temporal"
     BLOXROUTE = "Bloxroute"
@@ -48,8 +47,6 @@ class SwqosType(Enum):
     SOYAS = "Soyas"
     SPEEDLANDING = "Speedlanding"
     HELIUS = "Helius"
-    SOLAMI = "Solami"
-    LUNAR_LANDER = "LunarLander"
     GLAIVE = "Glaive"
     TRITON = "Triton"
     QUICKNODE = "QuickNode"
@@ -59,7 +56,7 @@ class SwqosType(Enum):
     DEFAULT = "Default"
 
 
-SWQOS_BLACKLISTED_TYPES = {SwqosType.NEXT_BLOCK}
+SWQOS_BLACKLISTED_TYPES = set()
 
 
 class SwqosRegion(Enum):
@@ -443,41 +440,6 @@ class ZeroSlotClient(SwqosClient):
             )
 
 
-class NextBlockClient(SwqosClient):
-    """NextBlock SWQOS client - Next block inclusion guarantee"""
-
-    def __init__(self, config: SwqosConfig):
-        super().__init__(config)
-        self.api_url = config.url or "https://api.nextblock.io"
-
-    async def submit_transaction(
-        self,
-        transaction: bytes,
-        tip: int = 0,
-    ) -> TransactionResult:
-        """Submit transaction via NextBlock"""
-        self._rate_limit_check()
-        start = time.time()
-
-        try:
-            latency_ms = int((time.time() - start) * 1000)
-            self.update_stats(True, latency_ms)
-
-            return TransactionResult(
-                success=True,
-                signature="nextblock_signature_placeholder",
-                provider="NextBlock",
-                latency_ms=latency_ms
-            )
-        except Exception as e:
-            latency_ms = int((time.time() - start) * 1000)
-            self.update_stats(False, latency_ms, str(e))
-            return TransactionResult(
-                success=False,
-                provider="NextBlock",
-                latency_ms=latency_ms,
-                error=str(e)
-            )
 
 
 class TemporalClient(SwqosClient):
@@ -779,28 +741,6 @@ class SpeedlandingClient(SwqosClient):
         )
 
 
-class SolamiClient(SwqosClient):
-    """Solami SWQOS provider type; live submit is implemented in swqos.clients."""
-
-    def __init__(self, config: SwqosConfig):
-        super().__init__(config)
-        self.api_url = config.url or "beam.solami.dev:11000"
-
-    async def submit_transaction(
-        self,
-        transaction: bytes,
-        tip: int = 0,
-    ) -> TransactionResult:
-        """Submit through the Rust-parity QUIC sender path."""
-        self._rate_limit_check()
-        start = time.time()
-        client = SenderSolamiClient("", self.api_url, self.config.api_key)
-        return await _submit_via_sender_client(
-            "Solami",
-            start,
-            lambda: client.send_transaction(TradeType.BUY, transaction, False),
-            self.update_stats,
-        )
 
 
 class HeliusClient(SwqosClient):
@@ -1050,8 +990,6 @@ class SwqosClientFactory:
         SwqosType.SOYAS: _SenderBackedProviderClient,
         SwqosType.SPEEDLANDING: _SenderBackedProviderClient,
         SwqosType.HELIUS: _SenderBackedProviderClient,
-        SwqosType.SOLAMI: _SenderBackedProviderClient,
-        SwqosType.LUNAR_LANDER: _SenderBackedProviderClient,
         SwqosType.GLAIVE: _SenderBackedProviderClient,
     }
 

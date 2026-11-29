@@ -57,7 +57,7 @@ except ImportError:
 
 from ..common.types import SwqosType, SwqosRegion, TradeType
 
-SWQOS_BLACKLISTED_TYPES = {SwqosType.NEXT_BLOCK}
+SWQOS_BLACKLISTED_TYPES = set()
 
 
 def is_swqos_type_blacklisted(swqos_type: SwqosType) -> bool:
@@ -81,11 +81,8 @@ MIN_TIP_HELIUS = 0.000005  # swqos_only mode
 MIN_TIP_HELIUS_NORMAL = 0.0002  # normal mode
 MIN_TIP_STELLIUM = 0.0001
 MIN_TIP_LIGHTSPEED = 0.0001
-MIN_TIP_NEXT_BLOCK = 0.001
 MIN_TIP_SOYAS = 0.001
 MIN_TIP_SPEEDLANDING = 0.001
-MIN_TIP_SOLAMI = 0.0001
-MIN_TIP_LUNARLANDER = 0.001
 MIN_TIP_GLAIVE = 0.0001
 MIN_TIP_DEFAULT = 0.00001
 
@@ -223,16 +220,6 @@ LIGHTSPEED_TIP_ACCOUNTS = [
     "9tYF5yPDC1NP8s6diiB3kAX6ZZnva9DM3iDwJkBRarBB",
 ]
 
-NEXT_BLOCK_TIP_ACCOUNTS = [
-    "NextbLoCkVtMGcV47JzewQdvBpLqT9TxQFozQkN98pE",
-    "NexTbLoCkWykbLuB1NkjXgFWkX9oAtcoagQegygXXA2",
-    "NeXTBLoCKs9F1y5PJS9CKrFNNLU1keHW71rfh7KgA1X",
-    "NexTBLockJYZ7QD7p2byrUa6df8ndV2WSd8GkbWqfbb",
-    "neXtBLock1LeC67jYd1QdAa32kbVeubsfPNTJC1V5At",
-    "nEXTBLockYgngeRmRrjDV31mGSekVPqZoMGhQEZtPVG",
-    "NEXTbLoCkB51HpLBLojQfpyVAMorm3zzKg7w9NFdqid",
-    "nextBLoCkPMgmG8ZgJtABeScP35qLa2AMCNKntAP7Xc",
-]
 
 SOYAS_TIP_ACCOUNTS = [
     "soyas4s6L8KWZ8rsSk1mF3d1mQScoTGGAgjk98bF8nP",
@@ -258,31 +245,7 @@ SPEEDLANDING_TIP_ACCOUNTS = [
     "speede8xCcUq2Tiv1efXeTuE3k9TDNq8TnGKaKSc6J4",
 ]
 
-SOLAMI_TIP_ACCOUNTS = [
-    "15qWd4huAkoxvhDsHMfpUn27TW1YBYMMJJ2jkAkbeam",
-    "9XuGciSwr5wb7dLTQm91JhuBTvj3GG8WjuRDc3obeam",
-    "kiQioJNyFG7pU36ELLsRKXkeT48kFbk3b6rSgrWbeam",
-    "kjmVhW1UzJrW2sU5bY5NtZ79jpvjSStsj37Pzmabeam",
-    "kREnjPWFpt4AHeY5pijPmyXaCrMnbatUQJo7d3Xbeam",
-    "praRZG6N6MdbsT4EFpKgZJWReZGXQhAMFcH68oCbeam",
-    "SqoKQKU5uwBxovq3R7yEBxFwptc4z7vwoghU3M9beam",
-    "sV72TY66T1RfmDSeHPPbwX6wwJ3bBv5hd4ehJ8tbeam",
-    "swf8MyEeLo7gtRUo27UuJj6naCASUrypU7dbteSbeam",
-    "uiuaQsxA47JybQAVN4FTfYuoEDkMiXV1r591Aewbeam",
-]
 
-LUNARLANDER_TIP_ACCOUNTS = [
-    "moon17L6BgxXRX5uHKudAmqVF96xia9h8ygcmG2sL3F",
-    "moon26Sek222Md7ZydcAGxoKG832DK36CkLrS3PQY4c",
-    "moon7fwyajcVstMoBnVy7UBcTx87SBtNoGGAaH2Cb8V",
-    "moonBtH9HvLHjLqi9ivyrMVKgFUsSfrz9BwQ9khhn1u",
-    "moonCJg8476LNFLptX1qrK8PdRsA1HD1R6XWyu9MB93",
-    "moonF2sz7qwAtdETnrgxNbjonnhGGjd6r4W4UC9284s",
-    "moonKfftMiGSak3cezvhEqvkPSzwrmQxQHXuspC96yj",
-    "moonQBUKBpkifLcTd78bfxxt4PYLwmJ5admLW6cBBs8",
-    "moonXwpKwoVkMegt5Bc776cSW793X1irL5hHV1vJ3JA",
-    "moonZ6u9E2fgk6eWd82621eLPHt9zuJuYECXAYjMY1C",
-]
 
 GLAIVE_TIP_ACCOUNTS = [
     "GLaiv4GMRYQmthatDS98uQT4HoucgxWT8NeJz6oSwxeU",
@@ -497,18 +460,6 @@ STELLIUM_ENDPOINTS: Dict[SwqosRegion, str] = {
     SwqosRegion.DEFAULT: "http://fra1.flashrpc.com",
 }
 
-NEXT_BLOCK_ENDPOINTS: Dict[SwqosRegion, str] = {
-    SwqosRegion.NEW_YORK: "http://ny.nextblock.io",
-    SwqosRegion.FRANKFURT: "http://fra.nextblock.io",
-    SwqosRegion.AMSTERDAM: "http://ams.nextblock.io",
-    SwqosRegion.DUBLIN: "http://dublin.nextblock.io",
-    SwqosRegion.SLC: "http://slc.nextblock.io",
-    SwqosRegion.TOKYO: "http://tokyo.nextblock.io",
-    SwqosRegion.SINGAPORE: "http://sgp.nextblock.io",
-    SwqosRegion.LONDON: "http://london.nextblock.io",
-    SwqosRegion.LOS_ANGELES: "http://slc.nextblock.io",
-    SwqosRegion.DEFAULT: "http://fra.nextblock.io",
-}
 
 SOYAS_ENDPOINTS: Dict[SwqosRegion, str] = {
     SwqosRegion.NEW_YORK: "nyc.landing.soyas.xyz:9000",
@@ -536,44 +487,8 @@ SPEEDLANDING_ENDPOINTS: Dict[SwqosRegion, str] = {
     SwqosRegion.DEFAULT: "fra.speedlanding.trade:17778",
 }
 
-SOLAMI_ENDPOINTS: Dict[SwqosRegion, str] = {
-    SwqosRegion.NEW_YORK: "beam.solami.dev:11000",
-    SwqosRegion.FRANKFURT: "beam.solami.dev:11000",
-    SwqosRegion.AMSTERDAM: "beam.solami.dev:11000",
-    SwqosRegion.DUBLIN: "beam.solami.dev:11000",
-    SwqosRegion.SLC: "beam.solami.dev:11000",
-    SwqosRegion.TOKYO: "beam.solami.dev:11000",
-    SwqosRegion.SINGAPORE: "beam.solami.dev:11000",
-    SwqosRegion.LONDON: "beam.solami.dev:11000",
-    SwqosRegion.LOS_ANGELES: "beam.solami.dev:11000",
-    SwqosRegion.DEFAULT: "beam.solami.dev:11000",
-}
 
-LUNARLANDER_ENDPOINTS: Dict[SwqosRegion, str] = {
-    SwqosRegion.NEW_YORK: "http://nyc-1.prod.lunar-lander.hellomoon.io",
-    SwqosRegion.FRANKFURT: "http://fra-1.prod.lunar-lander.hellomoon.io",
-    SwqosRegion.AMSTERDAM: "http://ams-1.prod.lunar-lander.hellomoon.io",
-    SwqosRegion.DUBLIN: "http://ams-1.prod.lunar-lander.hellomoon.io",
-    SwqosRegion.SLC: "http://ash-2.prod.lunar-lander.hellomoon.io",
-    SwqosRegion.TOKYO: "http://tyo-1.prod.lunar-lander.hellomoon.io",
-    SwqosRegion.SINGAPORE: "http://tyo-1.prod.lunar-lander.hellomoon.io",
-    SwqosRegion.LONDON: "http://fra-1.prod.lunar-lander.hellomoon.io",
-    SwqosRegion.LOS_ANGELES: "http://nyc-1.prod.lunar-lander.hellomoon.io",
-    SwqosRegion.DEFAULT: "http://nyc-1.prod.lunar-lander.hellomoon.io",
-}
 
-LUNARLANDER_QUIC_ENDPOINTS: Dict[SwqosRegion, str] = {
-    SwqosRegion.NEW_YORK: "nyc-1.prod.lunar-lander.hellomoon.io:16888",
-    SwqosRegion.FRANKFURT: "fra-1.prod.lunar-lander.hellomoon.io:16888",
-    SwqosRegion.AMSTERDAM: "ams-1.prod.lunar-lander.hellomoon.io:16888",
-    SwqosRegion.DUBLIN: "ams-1.prod.lunar-lander.hellomoon.io:16888",
-    SwqosRegion.SLC: "ash-2.prod.lunar-lander.hellomoon.io:16888",
-    SwqosRegion.TOKYO: "tyo-1.prod.lunar-lander.hellomoon.io:16888",
-    SwqosRegion.SINGAPORE: "tyo-1.prod.lunar-lander.hellomoon.io:16888",
-    SwqosRegion.LONDON: "fra-1.prod.lunar-lander.hellomoon.io:16888",
-    SwqosRegion.LOS_ANGELES: "nyc-1.prod.lunar-lander.hellomoon.io:16888",
-    SwqosRegion.DEFAULT: "nyc-1.prod.lunar-lander.hellomoon.io:16888",
-}
 
 GLAIVE_ENDPOINTS: Dict[SwqosRegion, str] = {
     SwqosRegion.NEW_YORK: "http://ny.glaive.trade",
@@ -2184,89 +2099,8 @@ class LightspeedClient(SwqosClient, HTTPClientMixin):
         return MIN_TIP_LIGHTSPEED
 
 
-# ===== NextBlock Client =====
 
 
-class NextBlockClient(SwqosClient, HTTPClientMixin):
-    """
-    NextBlock SWQOS client implementation.
-
-    URL:    {endpoint}/api/v2/submit
-    Auth:   Header  Authorization: {token}
-    Body:   {"transaction": {"content": "<base64>"}, "frontRunningProtection": false}
-    """
-
-    def __init__(
-        self,
-        rpc_url: str,
-        endpoint: str,
-        auth_token: Optional[str] = None,
-    ):
-        self.rpc_url = rpc_url
-        self.endpoint = endpoint.rstrip("/")
-        self.auth_token = auth_token
-        self._tip_account = _random_tip_account(NEXT_BLOCK_TIP_ACCOUNTS)
-
-    async def send_transaction(
-        self,
-        trade_type: TradeType,
-        transaction: bytes,
-        wait_confirmation: bool = False,
-    ) -> str:
-        encoded = base64.b64encode(transaction).decode()
-
-        payload = {
-            "transaction": {"content": encoded},
-            "frontRunningProtection": False,
-        }
-
-        session = await self.get_session()
-        url = f"{self.endpoint}/api/v2/submit"
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": self.auth_token or "",
-        }
-
-        async with session.post(url, json=payload, headers=headers) as resp:
-            data = await resp.json()
-
-        _raise_for_http_status(resp, data)
-        if isinstance(data, dict) and "reason" in data and data.get("reason"):
-            raise TradeError(code=500, message=data["reason"])
-        if isinstance(data, dict) and "error" in data:
-            raise TradeError(
-                code=data["error"].get("code", 500) if isinstance(data["error"], dict) else 500,
-                message=(
-                    data["error"].get("message", str(data["error"]))
-                    if isinstance(data["error"], dict)
-                    else str(data["error"])
-                ),
-            )
-
-        if isinstance(data, dict):
-            return _extract_signature(data)
-        return _extract_signature(str(data))
-
-    async def send_transactions(
-        self,
-        trade_type: TradeType,
-        transactions: List[bytes],
-        wait_confirmation: bool = False,
-    ) -> List[str]:
-        signatures = []
-        for tx in transactions:
-            sig = await self.send_transaction(trade_type, tx, wait_confirmation)
-            signatures.append(sig)
-        return signatures
-
-    def get_tip_account(self) -> str:
-        return self._tip_account
-
-    def get_swqos_type(self) -> SwqosType:
-        return SwqosType.NEXT_BLOCK
-
-    def min_tip_sol(self) -> float:
-        return MIN_TIP_NEXT_BLOCK
 
 
 # ===== QUIC helper =====
@@ -2288,13 +2122,13 @@ def _make_solana_tpu_quic_config(
         except Exception as exc:
             raise TradeError(
                 code=400,
-                message=f"Solami api_token base58 decode failed: {exc}",
+                message=f"QUIC identity key base58 decode failed: {exc}",
             ) from exc
         if len(keypair_bytes) != 64:
             raise TradeError(
                 code=400,
                 message=(
-                    "Solami api_token must be a base58-encoded 64-byte Solana keypair, "
+                    "QUIC identity key must be a base58-encoded 64-byte Solana keypair, "
                     f"got {len(keypair_bytes)} bytes"
                 ),
             )
@@ -2768,229 +2602,12 @@ class SpeedlandingClient(SwqosClient):
         return MIN_TIP_SPEEDLANDING
 
 
-# ===== Solami Client =====
 
 
-class SolamiClient(SwqosClient):
-    """
-    Solami SWQOS client.
-
-    Transport: QUIC with self-signed Ed25519 cert, ALPN "solana-tpu".
-    Endpoint:  host:port (Rust v5.0.2 defaults every region to beam.solami.dev:11000)
-    SNI:       "solami-beam"
-    Requires:  pip install aioquic cryptography
-    """
-
-    _SERVER_NAME = "solami-beam"
-
-    def __init__(self, rpc_url: str, endpoint: str, api_key: Optional[str] = None):
-        self.rpc_url = rpc_url
-        self.endpoint = endpoint
-        self.api_key = api_key
-        self._tip_account = _random_tip_account(SOLAMI_TIP_ACCOUNTS)
-        parts = endpoint.rsplit(":", 1)
-        self._host = parts[0]
-        self._port = int(parts[1]) if len(parts) == 2 and parts[1].isdigit() else 11000
-
-    async def send_transaction(
-        self,
-        trade_type: TradeType,
-        transaction: bytes,
-        wait_confirmation: bool = False,
-    ) -> str:
-        if not self.api_key:
-            raise TradeError(
-                code=400,
-                message="Solami api_token is required and must be a base58-encoded Solana keypair",
-            )
-        await _send_via_quic(
-            self._host,
-            self._port,
-            self._SERVER_NAME,
-            transaction,
-            self.api_key,
-        )
-        return _signature_from_serialized_transaction(transaction)
-
-    async def send_transactions(
-        self,
-        trade_type: TradeType,
-        transactions: List[bytes],
-        wait_confirmation: bool = False,
-    ) -> List[str]:
-        for tx in transactions:
-            await self.send_transaction(trade_type, tx, wait_confirmation)
-        return [_signature_from_serialized_transaction(tx) for tx in transactions]
-
-    def get_tip_account(self) -> str:
-        return self._tip_account
-
-    def get_swqos_type(self) -> SwqosType:
-        return SwqosType.SOLAMI
-
-    def min_tip_sol(self) -> float:
-        return MIN_TIP_SOLAMI
 
 
-class LunarLanderClient(SwqosClient, HTTPClientMixin):
-    """LunarLander HTTP: POST /send-bin with x-api-key."""
-
-    def __init__(self, rpc_url: str, endpoint: str, api_key: Optional[str] = None):
-        self.rpc_url = rpc_url
-        self.endpoint = endpoint.rstrip("/")
-        self.api_key = api_key or ""
-        self._tip_account = _random_tip_account(LUNARLANDER_TIP_ACCOUNTS)
-
-    async def send_transaction(
-        self,
-        trade_type: TradeType,
-        transaction: bytes,
-        wait_confirmation: bool = False,
-    ) -> str:
-        url = f"{self.endpoint}/send-bin"
-        async with aiohttp.ClientSession() as session:
-            async with session.post(
-                url,
-                data=transaction,
-                headers={
-                    "Content-Type": "application/octet-stream",
-                    "x-api-key": self.api_key,
-                },
-            ) as resp:
-                body = await resp.read()
-                if resp.status >= 400:
-                    raise TradeError(
-                        code=resp.status,
-                        message=f"LunarLander send failed: {resp.status} {body[:200]!r}",
-                    )
-        return _signature_from_serialized_transaction(transaction)
-
-    async def send_transactions(
-        self,
-        trade_type: TradeType,
-        transactions: List[bytes],
-        wait_confirmation: bool = False,
-    ) -> List[str]:
-        out = []
-        for tx in transactions:
-            out.append(await self.send_transaction(trade_type, tx, wait_confirmation))
-        return out
-
-    def get_tip_account(self) -> str:
-        return self._tip_account
-
-    def get_swqos_type(self) -> SwqosType:
-        return SwqosType.LUNAR_LANDER
-
-    def min_tip_sol(self) -> float:
-        return MIN_TIP_LUNARLANDER
 
 
-class LunarLanderQuicClient(SwqosClient):
-    """LunarLander QUIC best-effort (default in Rust when transport unset)."""
-
-    def __init__(
-        self,
-        rpc_url: str,
-        endpoint: str,
-        api_key: str = "",
-        mev_protection: bool = False,
-    ):
-        self.rpc_url = rpc_url
-        parts = endpoint.rsplit(":", 1)
-        self._host = parts[0]
-        self._port = int(parts[1]) if len(parts) == 2 else 16888
-        self.api_key = api_key
-        self.mev_protection = mev_protection
-        self._tip_account = _random_tip_account(LUNARLANDER_TIP_ACCOUNTS)
-
-    async def send_transaction(
-        self,
-        trade_type: TradeType,
-        transaction: bytes,
-        wait_confirmation: bool = False,
-    ) -> str:
-        if len(transaction) > 1232:
-            raise TradeError(
-                400, f"LunarLander QUIC transaction too large: {len(transaction)} > 1232"
-            )
-        if not _QUIC_AVAILABLE:
-            raise TradeError(501, "QUIC not available: install sol-trade-sdk[quic].")
-        # Client cert CN = API key; ALPN lunar-lander-tpu.
-        private_key = ec.generate_private_key(ec.SECP256R1())
-        public_key = private_key.public_key()
-        subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, self.api_key or "lunar")])
-        cert = (
-            x509.CertificateBuilder()
-            .subject_name(subject)
-            .issuer_name(subject)
-            .public_key(public_key)
-            .serial_number(x509.random_serial_number())
-            .not_valid_before(
-                datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=1)
-            )
-            .not_valid_after(
-                datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=365)
-            )
-            .sign(private_key, hashes.SHA256())
-        )
-        from aioquic.quic.configuration import QuicConfiguration
-
-        cfg = QuicConfiguration(
-            alpn_protocols=["lunar-lander-tpu"],
-            is_client=True,
-            verify_mode=ssl.CERT_NONE,
-        )
-        cfg.certificate = cert
-        cfg.private_key = private_key
-
-        class _Proto(QuicConnectionProtocol):
-            def __init__(inner_self, *args: Any, **kwargs: Any) -> None:
-                super().__init__(*args, **kwargs)
-                inner_self._tx = transaction
-                inner_self._done = asyncio.Event()
-
-            def quic_event_received(inner_self, event: Any) -> None:
-                if isinstance(event, ProtocolNegotiated):
-                    stream_id = inner_self._quic.get_next_available_stream_id(
-                        is_unidirectional=True
-                    )
-                    inner_self._quic.send_stream_data(
-                        stream_id, inner_self._tx, end_stream=True
-                    )
-                    inner_self._done.set()
-                elif isinstance(event, ConnectionTerminated):
-                    inner_self._done.set()
-
-            async def wait_done(inner_self) -> None:
-                await inner_self._done.wait()
-
-        async with quic_connect(
-            self._host, self._port, configuration=cfg, create_protocol=_Proto
-        ) as protocol:
-            await protocol.wait_done()
-            await asyncio.sleep(0.05)
-        return _signature_from_serialized_transaction(transaction)
-
-    async def send_transactions(
-        self,
-        trade_type: TradeType,
-        transactions: List[bytes],
-        wait_confirmation: bool = False,
-    ) -> List[str]:
-        out = []
-        for tx in transactions:
-            out.append(await self.send_transaction(trade_type, tx, wait_confirmation))
-        return out
-
-    def get_tip_account(self) -> str:
-        return self._tip_account
-
-    def get_swqos_type(self) -> SwqosType:
-        return SwqosType.LUNAR_LANDER
-
-    def min_tip_sol(self) -> float:
-        return MIN_TIP_LUNARLANDER
 
 
 def _validate_glaive_api_key(api_key: str) -> str:
@@ -3393,11 +3010,6 @@ class ClientFactory:
             endpoint = config.custom_url or ""
             return LightspeedClient(rpc_url, endpoint, config.api_key)
 
-        elif swqos_type == SwqosType.NEXT_BLOCK.value:
-            endpoint = config.custom_url or NEXT_BLOCK_ENDPOINTS.get(
-                region, NEXT_BLOCK_ENDPOINTS[SwqosRegion.DEFAULT]
-            )
-            return NextBlockClient(rpc_url, endpoint, config.api_key)
 
         elif swqos_type == SwqosType.SOYAS.value:
             endpoint = config.custom_url or SOYAS_ENDPOINTS.get(
@@ -3411,35 +3023,7 @@ class ClientFactory:
             )
             return SpeedlandingClient(rpc_url, endpoint, config.api_key)
 
-        elif swqos_type == SwqosType.SOLAMI.value:
-            endpoint = config.custom_url or SOLAMI_ENDPOINTS.get(
-                region, SOLAMI_ENDPOINTS[SwqosRegion.DEFAULT]
-            )
-            return SolamiClient(rpc_url, endpoint, config.api_key)
 
-        elif swqos_type in (SwqosType.LUNAR_LANDER.value, "LunarLander"):
-            transport = getattr(config, "transport", None)
-            transport_value = getattr(transport, "value", transport)
-            if transport_value == "Grpc":
-                raise ValueError("LunarLander does not support the gRPC transport")
-            use_quic = transport is None or transport_value == "Quic"
-            if use_quic:
-                endpoint = config.custom_url or LUNARLANDER_QUIC_ENDPOINTS.get(
-                    region, LUNARLANDER_QUIC_ENDPOINTS[SwqosRegion.DEFAULT]
-                )
-                if config.custom_url and str(config.custom_url).startswith("http"):
-                    parsed = urlparse(config.custom_url)
-                    endpoint = f"{parsed.hostname}:16888"
-                return LunarLanderQuicClient(
-                    rpc_url,
-                    endpoint,
-                    config.api_key or "",
-                    bool(getattr(config, "mev_protection", False)),
-                )
-            endpoint = config.custom_url or LUNARLANDER_ENDPOINTS.get(
-                region, LUNARLANDER_ENDPOINTS[SwqosRegion.DEFAULT]
-            )
-            return LunarLanderClient(rpc_url, endpoint, config.api_key)
 
         elif swqos_type in (SwqosType.GLAIVE.value, "Glaive"):
             transport = getattr(config, "transport", None)

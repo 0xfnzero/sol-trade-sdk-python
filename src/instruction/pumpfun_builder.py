@@ -3,6 +3,7 @@ PumpFun instruction builder for Solana trading SDK.
 Production-grade implementation with all constants, discriminators, and PDA derivation functions.
 """
 
+from ..common.pump_block0 import PumpBlock0Fee
 from typing import List, Optional, Tuple
 from dataclasses import dataclass
 from ..common.pumpfun_version import PumpFunVersion
@@ -40,7 +41,7 @@ PUMPFUN_PROGRAM_ID: Pubkey = Pubkey.from_string("6EF8rrecthR5Dkzon8Nwu78hRvfCKub
 # ============================================
 
 # Fee Recipient
-FEE_RECIPIENT: Pubkey = Pubkey.from_string("62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV")
+FEE_RECIPIENT: Pubkey = Pubkey.from_string("2aSWZ3QXsNLVVBr1UB1HxSw7sqMRR2pv2qa5ohsTi5Gp")
 
 # Global Account
 GLOBAL_ACCOUNT: Pubkey = Pubkey.from_string("4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf")
@@ -197,16 +198,17 @@ def _is_usable_pubkey(value: Optional[Pubkey]) -> bool:
 
 
 STANDARD_BONDING_FEE_RECIPIENTS = (FEE_RECIPIENT,
-    Pubkey.from_string("7VtfL8fvgNfhz17qKRMjzQEXgbdpnHHHQRh54R9jP2RJ"),
-    Pubkey.from_string("7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX"),
-    Pubkey.from_string("9rPYyANsfQZw3DnDmKE3YCQF5E8oD89UXoHn9JFEhJUz"),
-    Pubkey.from_string("AVmoTthdrX6tKt4nDjco2D775W2YK3sDhxPcMmzUAmTY"),
-    Pubkey.from_string("CebN5WGQ4jvEPvsVU4EoHEpgzq1VV7AbicfhtW4xC9iM"),
-    Pubkey.from_string("FWsW1xNtWscwNmKv6wVsU1iTzRN6wmmk3MjxRP5tT7hz"),
-    Pubkey.from_string("G5UZAVbAf46s7cKWoyKu8kYTip9DGTpbLZ2qa9Aq69dP"),
+    Pubkey.from_string("DrcDxWxLi3i7Yd7cTyCyd44DE7pwS9BvFxSsPx1c7XTv"),
+    Pubkey.from_string("EAN7utdjyxhKVaqA69DRyxW5ffBhnidRZfifmfhwUgPm"),
+    Pubkey.from_string("Fso3Ggq2Um1pQT6Uzq8wDicgRh62vANYZUT8uqJd2fXh"),
+    Pubkey.from_string("BWNNnhN6id5j71h5wfkzmXjnV2fgF9zA61FqGJJjnakw"),
+    Pubkey.from_string("Eh7hTLi6iMbT55jAEYVgtN5QaSb6z9Ytzwxs2LGG5qg4"),
+    Pubkey.from_string("3Mqk6qHEj7r3TFNFYjCP85a5venbp2mefYQTSKVVchBC"),
+    Pubkey.from_string("A3cm36KqisUXVTSRCK6VQ7kvXLene4gsbQedhcd5MujQ"),
 )
 
 def reconcile_mayhem_mode_for_trade(flag, recipient):
+    recipient = rotate_pump_fee_recipient(recipient)
     if flag is not None and type(flag) is not bool:
         raise ValueError("Mayhem flag must be boolean")
     if recipient == DEFAULT_PUBKEY:
@@ -221,6 +223,7 @@ def reconcile_mayhem_mode_for_trade(flag, recipient):
     return flag
 
 def fee_recipient_ok_for_bonding_curve_mode(recipient, mayhem):
+    recipient = rotate_pump_fee_recipient(recipient)
     reserved = recipient in MAYHEM_FEE_RECIPIENTS
     normal = recipient in STANDARD_BONDING_FEE_RECIPIENTS
     return reserved or (not normal and recipient != DEFAULT_PUBKEY) if mayhem else normal or (not reserved and recipient != DEFAULT_PUBKEY)
@@ -228,7 +231,7 @@ def fee_recipient_ok_for_bonding_curve_mode(recipient, mayhem):
 
 def _pump_fun_fee_recipient(params: "PumpFunParams") -> Pubkey:
     if fee_recipient_ok_for_bonding_curve_mode(params.fee_recipient, params.is_mayhem_mode):
-        return params.fee_recipient
+        return rotate_pump_fee_recipient(params.fee_recipient)
     return get_mayhem_fee_recipient_random() if params.is_mayhem_mode else FEE_RECIPIENT
 
 
@@ -338,6 +341,9 @@ class PumpFunParams:
     base_transfer_fee_bps: Optional[int] = None
     quote_transfer_fee_bps: Optional[int] = None
     buyback_recipient: Optional[Pubkey] = None
+    block0_fee: Optional[PumpBlock0Fee] = None
+    created_at_slot: int = 0
+    tax_exempt_creator: Pubkey = Pubkey.default()
 
 
 # ============================================
@@ -350,9 +356,10 @@ def get_buy_token_amount_from_sol_amount(
     real_token_reserves: int,
     creator: Pubkey,
     sol_amount: int,
+    block0_fee_bps: int = 0,
 ) -> int:
     from ..calc.pumpfun_exact import buy_exact
-    return buy_exact(virtual_token_reserves,virtual_sol_reserves,real_token_reserves,sol_amount,FEE_BASIS_POINTS+(CREATOR_FEE_BASIS_POINTS if _is_usable_pubkey(creator) else 0))
+    return buy_exact(virtual_token_reserves,virtual_sol_reserves,real_token_reserves,sol_amount,FEE_BASIS_POINTS+block0_fee_bps+(CREATOR_FEE_BASIS_POINTS if _is_usable_pubkey(creator) else 0))
 
 
 def get_sell_sol_amount_from_token_amount(
@@ -360,6 +367,7 @@ def get_sell_sol_amount_from_token_amount(
     virtual_sol_reserves: int,
     creator: Pubkey,
     token_amount: int,
+    block0_fee_bps: int = 0,
 ) -> int:
     """
     Calculate the SOL amount received for a given token amount on PumpFun.
@@ -368,7 +376,7 @@ def get_sell_sol_amount_from_token_amount(
         return 0
 
     sol_cost = (token_amount * virtual_sol_reserves) // (virtual_token_reserves + token_amount)
-    total_fee_bps = FEE_BASIS_POINTS + (
+    total_fee_bps = FEE_BASIS_POINTS + block0_fee_bps + (
         CREATOR_FEE_BASIS_POINTS if _is_usable_pubkey(creator) else 0
     )
     fee = (sol_cost * total_fee_bps + 9_999) // 10_000
@@ -468,6 +476,7 @@ def build_buy_instructions(
             params.real_token_reserves,
             creator,
             input_amount,
+            _applicable_block0_fee(params, payer),
         )
 
     # Calculate max SOL cost with slippage
@@ -630,6 +639,7 @@ def build_sell_instructions(
         params.virtual_sol_reserves,
         creator,
         input_amount,
+        _applicable_block0_fee(params, payer),
     )
 
     # Calculate min SOL output with slippage
@@ -778,6 +788,7 @@ def build_buy_v2_instructions(
             params.real_token_reserves,
             creator,
             input_amount,
+            _applicable_block0_fee(params, payer),
         )
     )
     max_sol_cost = calculate_with_slippage_buy(input_amount, slippage_bps)
@@ -898,6 +909,7 @@ def build_sell_v2_instructions(
         params.virtual_sol_reserves,
         creator,
         input_amount,
+        _applicable_block0_fee(params, payer),
     )
     min_sol_output = (
         fixed_output_amount
@@ -981,7 +993,7 @@ def build_v3_instructions(payer, mint, amount, params, buy, slippage_bps=1000,
         if not native:
             raise ValueError("Token-quoted V3 maximum-input buys require an explicit fixed output")
         fixed_output_amount = get_buy_token_amount_from_sol_amount(params.virtual_token_reserves,
-            params.virtual_sol_reserves, params.real_token_reserves, creator, amount)
+            params.virtual_sol_reserves, params.real_token_reserves, creator, amount, _applicable_block0_fee(params, payer))
         if fixed_output_amount >= params.real_token_reserves:
             raise ValueError("Graduating V3 buy requires an explicit output limit")
         amount = calculate_with_slippage_buy(amount, slippage_bps)
@@ -992,12 +1004,12 @@ def build_v3_instructions(payer, mint, amount, params, buy, slippage_bps=1000,
     if minimum is None:
         if buy:
             estimated = get_buy_token_amount_from_sol_amount(params.virtual_token_reserves,
-                params.virtual_sol_reserves, params.real_token_reserves, creator, amount)
+                params.virtual_sol_reserves, params.real_token_reserves, creator, amount, _applicable_block0_fee(params, payer))
             if estimated >= params.real_token_reserves:
                 raise ValueError("Graduating V3 buy requires an explicit minimum output")
         else:
             estimated = get_sell_sol_amount_from_token_amount(params.virtual_token_reserves,
-                params.virtual_sol_reserves, creator, amount)
+                params.virtual_sol_reserves, creator, amount, _applicable_block0_fee(params, payer))
         minimum = calculate_with_slippage_sell(estimated, slippage_bps)
     if type(minimum) is not int or not 0 < minimum < 2**64:
         raise ValueError("PumpFun V3 requires a nonzero u64 minimum")
@@ -1170,3 +1182,19 @@ __all__ = [
     "build_sell_v2_instructions",
     "claim_cashback_pumpfun_instruction",
 ]
+
+def _applicable_block0_fee(params: PumpFunParams, payer: Pubkey) -> int:
+    return params.block0_fee.effective_bps(params.created_at_slot, params.tax_exempt_creator, payer) if params.block0_fee else 0
+
+_RETIRED_FEE_RECIPIENTS = {
+    Pubkey.from_string("62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV"): Pubkey.from_string("2aSWZ3QXsNLVVBr1UB1HxSw7sqMRR2pv2qa5ohsTi5Gp"),
+    Pubkey.from_string("7VtfL8fvgNfhz17qKRMjzQEXgbdpnHHHQRh54R9jP2RJ"): Pubkey.from_string("DrcDxWxLi3i7Yd7cTyCyd44DE7pwS9BvFxSsPx1c7XTv"),
+    Pubkey.from_string("7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX"): Pubkey.from_string("EAN7utdjyxhKVaqA69DRyxW5ffBhnidRZfifmfhwUgPm"),
+    Pubkey.from_string("9rPYyANsfQZw3DnDmKE3YCQF5E8oD89UXoHn9JFEhJUz"): Pubkey.from_string("Fso3Ggq2Um1pQT6Uzq8wDicgRh62vANYZUT8uqJd2fXh"),
+    Pubkey.from_string("AVmoTthdrX6tKt4nDjco2D775W2YK3sDhxPcMmzUAmTY"): Pubkey.from_string("BWNNnhN6id5j71h5wfkzmXjnV2fgF9zA61FqGJJjnakw"),
+    Pubkey.from_string("CebN5WGQ4jvEPvsVU4EoHEpgzq1VV7AbicfhtW4xC9iM"): Pubkey.from_string("Eh7hTLi6iMbT55jAEYVgtN5QaSb6z9Ytzwxs2LGG5qg4"),
+    Pubkey.from_string("FWsW1xNtWscwNmKv6wVsU1iTzRN6wmmk3MjxRP5tT7hz"): Pubkey.from_string("3Mqk6qHEj7r3TFNFYjCP85a5venbp2mefYQTSKVVchBC"),
+    Pubkey.from_string("G5UZAVbAf46s7cKWoyKu8kYTip9DGTpbLZ2qa9Aq69dP"): Pubkey.from_string("A3cm36KqisUXVTSRCK6VQ7kvXLene4gsbQedhcd5MujQ"),
+}
+def rotate_pump_fee_recipient(key: Pubkey) -> Pubkey:
+    return _RETIRED_FEE_RECIPIENTS.get(key, key)

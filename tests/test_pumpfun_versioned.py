@@ -80,3 +80,26 @@ def test_v3_native_maximum_input_and_settlement():
         build_buy_instructions(payer,mint,10000,p,input_mint=wsol)
     with pytest.raises(ValueError, match="wallet SOL"):
         build_sell_instructions(payer,mint,10000,p,output_mint=wsol)
+
+from sol_trade_sdk.common.pump_block0 import PumpBlock0Fee
+from sol_trade_sdk.common.bonding_curve import decode_bonding_curve_account
+
+def test_block0_all_versions_and_immutable_exemption():
+    mint,payer,creator=[Pubkey.from_bytes(bytes([n])*32) for n in (1,3,4)]
+    data=bytearray(206);data[:8]=bytes([23,183,248,55,96,216,172,96]);data[166:174]=(100).to_bytes(8,'little');data[174:206]=bytes(creator)
+    curve=decode_bonding_curve_account(bytes(data))
+    assert curve.created_at_slot==100 and curve.tax_exempt_creator==bytes(creator)
+    assert decode_bonding_curve_account(bytes(data[:-1])) is None
+    global_data=bytearray(1104);global_data[:8]=bytes([167,232,232,177,200,108,114,127]);global_data[1096:1104]=(500).to_bytes(8,'little')
+    fee=PumpBlock0Fee.from_global_account_data(bytes(global_data),100)
+    assert fee.effective_bps(100,creator,creator)==0
+    assert PumpBlock0Fee(500,101).effective_bps(100,creator,payer)==0
+    for version in PumpFunVersion:
+        p=PumpFunParams(version=version,bonding_curve_account=get_bonding_curve_pda(mint),virtual_token_reserves=10**12,virtual_sol_reserves=30*10**9,real_token_reserves=800*10**9,token_program=TOKEN_PROGRAM_2022,creator=payer,creator_vault=creator,created_at_slot=100,tax_exempt_creator=creator)
+        for buy in (True,False):
+            def build(params):
+                ixs=build_buy_instructions(payer,mint,10**6,params,create_output_ata=False) if buy else build_sell_instructions(payer,mint,10**6,params)
+                return int.from_bytes(ixs[0].data[16:24],'little')
+            base=build(p)
+            assert build(replace(p,block0_fee=fee))<base
+            assert build(replace(p,block0_fee=fee,tax_exempt_creator=payer))==base

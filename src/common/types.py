@@ -27,7 +27,6 @@ class TradeType(Enum):
 class SwqosType(Enum):
     """SWQOS service provider types"""
     JITO = "Jito"
-    NEXT_BLOCK = "NextBlock"
     ZERO_SLOT = "ZeroSlot"
     TEMPORAL = "Temporal"
     BLOXROUTE = "Bloxroute"
@@ -40,8 +39,6 @@ class SwqosType(Enum):
     SOYAS = "Soyas"
     SPEEDLANDING = "Speedlanding"
     HELIUS = "Helius"
-    SOLAMI = "Solami"
-    LUNAR_LANDER = "LunarLander"
     GLAIVE = "Glaive"
     DEFAULT = "Default"
 

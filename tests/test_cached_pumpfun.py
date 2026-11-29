@@ -96,3 +96,15 @@ def test_v2_preparation_and_observed_absence(buy,monkeypatch):
     with pytest.raises(ValueError,match='closed'):snapshot.get(config,CTX)
     del a[config]
     with pytest.raises(ValueError,match='Missing cached'):prepare_cached_pumpfun(AccountCacheSnapshot(a),h,CTX,WSOL,int(v['amount']))
+
+def test_cached_block0_context_and_creator_exemption():
+    a,h=fixture(ORACLE['vectors'][0]);creator=Pubkey.new_unique();payer=Pubkey.new_unique()
+    c=bytearray(a[h.pool].data)+bytearray(81);struct.pack_into('<Q',c,166,100);c[174:206]=bytes(creator)
+    g=bytearray(a[GLOBAL_ACCOUNT].data)+bytearray(50);struct.pack_into('<Q',g,1096,500)
+    a[h.pool]=replace(a[h.pool],data=bytes(c));a[GLOBAL_ACCOUNT]=replace(a[GLOBAL_ACCOUNT],data=bytes(g))
+    state=cached_pumpfun(AccountCacheSnapshot(a),h,CTX)
+    for buy in (True,False):
+        taxed=quote_cached_pumpfun_exact_in(state,1000000,buy,100,payer)
+        exempt=quote_cached_pumpfun_exact_in(state,1000000,buy,100,creator)
+        assert taxed.estimated_net_amount_out<exempt.estimated_net_amount_out
+        assert taxed.fees.protocol_fee_bps-exempt.fees.protocol_fee_bps==500

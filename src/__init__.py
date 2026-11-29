@@ -104,15 +104,11 @@ class SwqosType(Enum):
     BLOCK_RAZOR = "BlockRazor"
     NODE1 = "Node1"
     ASTRALANE = "Astralane"
-    NEXTBLOCK = "NextBlock"
-    NEXT_BLOCK = "NextBlock"
     HELIUS = "Helius"
     STELLIUM = "Stellium"
     LIGHTSPEED = "Lightspeed"
     SOYAS = "Soyas"
     SPEEDLANDING = "Speedlanding"
-    SOLAMI = "Solami"
-    LUNAR_LANDER = "LunarLander"
     GLAIVE = "Glaive"
 
 
@@ -161,7 +157,7 @@ RAYDIUM_CPMM_PROGRAM = Pubkey.from_string("CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQ
 RAYDIUM_AMM_V4_PROGRAM = Pubkey.from_string("675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8")
 
 # Fee recipients
-FEE_RECIPIENT = Pubkey.from_string("62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV")
+FEE_RECIPIENT = Pubkey.from_string("2aSWZ3QXsNLVVBr1UB1HxSw7sqMRR2pv2qa5ohsTi5Gp")
 
 # Default values
 DEFAULT_SLIPPAGE = 500  # 5%
@@ -207,7 +203,7 @@ class SwqosConfig:
     swqos_only: Optional[bool] = None
 
 
-SWQOS_BLACKLISTED_VALUES = {"NextBlock"}
+SWQOS_BLACKLISTED_VALUES = set()
 
 
 def is_swqos_type_blacklisted(swqos_type: SwqosType) -> bool:
@@ -387,6 +383,7 @@ class PumpFunParams:
     base_transfer_fee_bps: Optional[int] = None
     quote_transfer_fee_bps: Optional[int] = None
     buyback_recipient: Optional[Pubkey] = None
+    block0_fee: Optional["PumpBlock0Fee"] = None
 
     @classmethod
     def immediate_sell(
@@ -2299,3 +2296,7 @@ __all__ += ['PumpSwapRoutingConfig']
 
 from .instruction.pump_route import PumpRouteExecution, PumpRouteOptions, select_pump_route
 __all__ += ['PumpRouteExecution', 'PumpRouteOptions', 'select_pump_route']
+
+from .common.pump_block0 import PumpBlock0Fee
+
+__all__ += ["PumpBlock0Fee"]

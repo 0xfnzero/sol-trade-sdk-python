@@ -50,6 +50,8 @@ class BondingCurveAccount:
     initial_virtual_quote_reserves: int = 0
     post_complete_base_out: int = 0
     post_complete_quote_in: int = 0
+    created_at_slot: int = 0
+    tax_exempt_creator: bytes = bytes(32)
 
     
     def __post_init__(self):
@@ -265,6 +267,8 @@ def decode_bonding_curve_account(data: bytes) -> Optional[BondingCurveAccount]:
         body = data[8:]
     if any(body[i] > 1 for i in (40, 73, 74)):
         return None
+    if 158 < len(body) < 198:
+        return None
     reserves = struct.unpack_from('<5Q', body)
     return BondingCurveAccount(
         creator_fee_bps=int.from_bytes(body[107:115], 'little') if len(body)>=115 else 0,
@@ -276,6 +280,8 @@ def decode_bonding_curve_account(data: bytes) -> Optional[BondingCurveAccount]:
         initial_virtual_quote_reserves=int.from_bytes(body[134:142], 'little') if len(body)>=142 else 0,
         post_complete_base_out=int.from_bytes(body[142:150], 'little') if len(body)>=150 else 0,
         post_complete_quote_in=int.from_bytes(body[150:158], 'little') if len(body)>=158 else 0,
+        created_at_slot=int.from_bytes(body[158:166], 'little') if len(body)>=198 else 0,
+        tax_exempt_creator=body[166:198] if len(body)>=198 else bytes(32),
 
         virtual_token_reserves=reserves[0], virtual_sol_reserves=reserves[1],
         real_token_reserves=reserves[2], real_sol_reserves=reserves[3],

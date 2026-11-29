@@ -43,37 +43,7 @@ from sol_trade_sdk import (
     simple_buy_params_to_trade_buy_params,
     simple_sell_params_to_trade_sell_params,
 )
-from sol_trade_sdk.swqos.clients import (
-    ASTRALANE_ENDPOINTS,
-    ASTRALANE_QUIC_HOSTS,
-    AstralaneClient as SenderAstralaneClient,
-    AstralaneQuicClient as SenderAstralaneQuicClient,
-    BLOXROUTE_ENDPOINTS,
-    BloxrouteClient as SenderBloxrouteClient,
-    BLOCK_RAZOR_ENDPOINTS,
-    BlockRazorClient as SenderBlockRazorClient,
-    BlockRazorGrpcClient as SenderBlockRazorGrpcClient,
-    ClientFactory as SenderClientFactory,
-    FallbackSwqosClient,
-    MIN_TIP_DEFAULT,
-    MIN_TIP_SOLAMI,
-    NODE1_ENDPOINTS,
-    SOYAS_ENDPOINTS,
-    SolamiClient,
-    SPEEDLANDING_ENDPOINTS,
-    SpeedlandingClient as SenderSpeedlandingClient,
-    STELLIUM_ENDPOINTS,
-    SwqosConfig as SenderSwqosConfig,
-    SwqosRegion as SenderSwqosRegion,
-    SwqosType as SenderSwqosType,
-    TemporalClient as SenderTemporalClient,
-    TemporalQuicClient as SenderTemporalQuicClient,
-    TradeError,
-    _encode_temporal_batch,
-    _make_astralane_quic_config,
-    _make_solana_tpu_quic_config,
-    _signature_from_serialized_transaction,
-)
+from sol_trade_sdk.swqos.clients import ASTRALANE_ENDPOINTS, ASTRALANE_QUIC_HOSTS, AstralaneClient as SenderAstralaneClient, AstralaneQuicClient as SenderAstralaneQuicClient, BLOXROUTE_ENDPOINTS, BloxrouteClient as SenderBloxrouteClient, BLOCK_RAZOR_ENDPOINTS, BlockRazorClient as SenderBlockRazorClient, BlockRazorGrpcClient as SenderBlockRazorGrpcClient, ClientFactory as SenderClientFactory, FallbackSwqosClient, MIN_TIP_DEFAULT, NODE1_ENDPOINTS, SOYAS_ENDPOINTS, SPEEDLANDING_ENDPOINTS, SpeedlandingClient as SenderSpeedlandingClient, STELLIUM_ENDPOINTS, SwqosConfig as SenderSwqosConfig, SwqosRegion as SenderSwqosRegion, SwqosType as SenderSwqosType, TemporalClient as SenderTemporalClient, TemporalQuicClient as SenderTemporalQuicClient, TradeError, _encode_temporal_batch, _make_astralane_quic_config, _make_solana_tpu_quic_config, _signature_from_serialized_transaction
 from sol_trade_sdk.swqos.advanced_clients import (
     ClientFactory as AdvancedClientFactory,
     SwqosConfig as AdvancedSwqosConfig,
@@ -358,39 +328,10 @@ class TestTradeConfig:
         assert cfg.create_wsol_ata_on_startup is True
         assert cfg.swqos_cores_from_end is False
 
-    def test_filters_nextblock_blacklist(self):
-        cfg = create_trade_config(
-            "https://x",
-            [
-                RootSwqosConfig(
-                    type=RootSwqosType.NEXT_BLOCK,
-                    region=RootSwqosRegion.FRANKFURT,
-                    api_key="token",
-                )
-            ],
-        )
-
-        assert [c.type for c in cfg.swqos_configs] == [RootSwqosType.DEFAULT]
 
     def test_recommended_sender_thread_core_indices_uses_two_thirds_cap(self):
         assert recommended_sender_thread_core_indices(10, 6) == [2, 3, 4, 5]
 
-    def test_module_executor_configs_normalize_default_and_blacklist(self):
-        low = ExecutorTradeConfig(
-            rpc_url="https://x",
-            swqos_configs=[
-                SenderSwqosConfig(type=SenderSwqosType.NEXT_BLOCK),
-            ],
-        )
-        high = HighPerfTradeConfig(
-            rpc_url="https://x",
-            swqos_configs=[
-                SenderSwqosConfig(type=SenderSwqosType.NEXT_BLOCK),
-            ],
-        )
-
-        assert [c.type for c in low.swqos_configs] == [SenderSwqosType.DEFAULT]
-        assert [c.type for c in high.swqos_configs] == [SenderSwqosType.DEFAULT]
 
 
 class TestSimpleTradingParams:
@@ -1020,67 +961,12 @@ class TestRootTradingClientExecution:
         assert seen_types == ["Default"]
 
 
-class TestSwqosSolami:
-    """Tests for Solami SWQOS parity added in Rust v5.0.2"""
+class TestSwqosProviderParity:
+    """Tests for SWQOS provider parity"""
 
-    def test_sender_factory_creates_solami_client(self):
-        client = SenderClientFactory.create_client(
-            SenderSwqosConfig(
-                type=RootSwqosType.SOLAMI,
-                region=RootSwqosRegion.TOKYO,
-            ),
-            "https://rpc.example",
-        )
 
-        assert isinstance(client, SolamiClient)
-        assert client.get_swqos_type().value == RootSwqosType.SOLAMI.value
-        assert client.endpoint == "beam.solami.dev:11000"
-        assert client._SERVER_NAME == "solami-beam"
-        assert client.min_tip_sol() == MIN_TIP_SOLAMI
 
-    def test_provider_factory_exposes_solami(self):
-        from sol_trade_sdk.swqos.providers import (
-            SwqosClientFactory,
-        )
 
-        cfg = ProviderSwqosConfig(swqos_type=ProviderSwqosType.SOLAMI)
-        client = SwqosClientFactory.create_client(cfg)
-
-        assert client.config.swqos_type is ProviderSwqosType.SOLAMI
-        assert ProviderSwqosType.TRITON not in SwqosClientFactory.get_supported_types()
-        assert ProviderSwqosType.QUICKNODE not in SwqosClientFactory.get_supported_types()
-        assert ProviderSwqosType.SYNDICA not in SwqosClientFactory.get_supported_types()
-        assert ProviderSwqosType.FIGMENT not in SwqosClientFactory.get_supported_types()
-        assert ProviderSwqosType.ALCHEMY not in SwqosClientFactory.get_supported_types()
-
-        with pytest.raises(ValueError, match="Unsupported SWQOS type"):
-            SwqosClientFactory.create_client(
-                ProviderSwqosConfig(swqos_type=ProviderSwqosType.TRITON)
-            )
-
-    @pytest.mark.asyncio
-    async def test_sender_solami_requires_api_token(self):
-        client = SenderClientFactory.create_client(
-            SenderSwqosConfig(
-                type=RootSwqosType.SOLAMI,
-                region=RootSwqosRegion.TOKYO,
-            ),
-            "https://rpc.example",
-        )
-
-        with pytest.raises(Exception, match="Solami api_token is required"):
-            await client.send_transaction(TradeType.BUY, bytes([1] + [0] * 64))
-
-    @pytest.mark.asyncio
-    async def test_provider_solami_does_not_claim_http_live_submit(self):
-        from sol_trade_sdk.swqos.providers import SwqosClientFactory
-
-        cfg = ProviderSwqosConfig(swqos_type=ProviderSwqosType.SOLAMI)
-        client = SwqosClientFactory.create_client(cfg)
-        result = await client.submit_transaction(bytes([1] + [0] * 64))
-
-        assert result.success is False
-        assert "Solami api_token is required" in result.error
 
     @pytest.mark.asyncio
     async def test_provider_blockrazor_delegates_to_rust_parity_sender(self, monkeypatch):
@@ -1171,32 +1057,14 @@ class TestSwqosSolami:
         assert kwargs["headers"]["Content-Type"] == "application/octet-stream"
         assert kwargs["data"] == tx
 
-    def test_nextblock_is_blacklisted_by_rust_parity_factories(self):
-        with pytest.raises(ValueError, match="blacklisted"):
-            SenderClientFactory.create_client(
-                SenderSwqosConfig(type=SenderSwqosType.NEXT_BLOCK),
-                "https://rpc.example",
-            )
-
-        from sol_trade_sdk.swqos.providers import SwqosClientFactory
-
-        with pytest.raises(ValueError, match="blacklisted"):
-            SwqosClientFactory.create_client(
-                ProviderSwqosConfig(swqos_type=ProviderSwqosType.NEXT_BLOCK)
-            )
 
     def test_advanced_factory_delegates_to_rust_parity_sender_factory(self):
         blockrazor = AdvancedClientFactory.create_client(
             AdvancedSwqosConfig(type=SwqosType.BLOCK_RAZOR, region="singapore"),
             "https://rpc.example",
         )
-        solami = AdvancedClientFactory.create_client(
-            AdvancedSwqosConfig(type=SwqosType.SOLAMI, region="tokyo"),
-            "https://rpc.example",
-        )
 
         assert blockrazor.get_swqos_type() == SwqosType.BLOCK_RAZOR
-        assert solami.get_swqos_type() == SwqosType.SOLAMI
 
     @pytest.mark.asyncio
     async def test_provider_bloxroute_preserves_region_through_sender_factory(self, monkeypatch):

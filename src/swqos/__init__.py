@@ -19,10 +19,8 @@ from .clients import (
     AstralaneQuicClient,
     StelliumClient,
     LightspeedClient,
-    NextBlockClient,
     SoyasClient,
     SpeedlandingClient,
-    SolamiClient,
     ClientFactory,
     SwqosConfig,
     TradeError,
@@ -58,7 +56,6 @@ from .providers import (
     JitoClient as ProviderJitoClient,
     BloxrouteClient as ProviderBloxrouteClient,
     ZeroSlotClient as ProviderZeroSlotClient,
-    NextBlockClient as ProviderNextBlockClient,
     TemporalClient as ProviderTemporalClient,
     Node1Client as ProviderNode1Client,
     FlashBlockClient as ProviderFlashBlockClient,
@@ -68,7 +65,6 @@ from .providers import (
     LightspeedClient as ProviderLightspeedClient,
     SoyasClient as ProviderSoyasClient,
     SpeedlandingClient as ProviderSpeedlandingClient,
-    SolamiClient as ProviderSolamiClient,
     HeliusClient as ProviderHeliusClient,
     TritonClient,
     QuickNodeClient,
@@ -80,10 +76,8 @@ from .providers import (
     SwqosManager,
 )
 
-# SwqosClientFactory.get_supported_types() is the Rust v5.0.2 parity provider
-# surface. NextBlock is still Rust-blacklisted; Triton/QuickNode/Syndica/
-# Figment/Alchemy remain source-compatible legacy classes, not parity trading
-# providers.
+# SwqosClientFactory.get_supported_types() lists the supported trading providers.
+# Triton/QuickNode/Syndica/Figment/Alchemy remain legacy classes only.
 __all__ = [
     # Core clients (from clients.py)
     "SwqosClient",
@@ -102,10 +96,8 @@ __all__ = [
     "AstralaneQuicClient",
     "StelliumClient",
     "LightspeedClient",
-    "NextBlockClient",
     "SoyasClient",
     "SpeedlandingClient",
-    "SolamiClient",
     "ClientFactory",
     "SwqosConfig",
     "TradeError",
@@ -133,7 +125,6 @@ __all__ = [
     "ProviderJitoClient",
     "ProviderBloxrouteClient",
     "ProviderZeroSlotClient",
-    "ProviderNextBlockClient",
     "ProviderTemporalClient",
     "ProviderNode1Client",
     "ProviderFlashBlockClient",
@@ -143,7 +134,6 @@ __all__ = [
     "ProviderLightspeedClient",
     "ProviderSoyasClient",
     "ProviderSpeedlandingClient",
-    "ProviderSolamiClient",
     "ProviderHeliusClient",
     "TritonClient",
     "QuickNodeClient",

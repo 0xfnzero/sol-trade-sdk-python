@@ -10,6 +10,7 @@ import secrets
 import struct
 from functools import lru_cache
 from dataclasses import dataclass
+from .pumpfun_builder import rotate_pump_fee_recipient
 from typing import List, Optional, Tuple
 
 from solders.instruction import AccountMeta, Instruction
@@ -20,7 +21,7 @@ from solders.pubkey import Pubkey
 PUMPSWAP_PROGRAM = Pubkey.from_string("pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA")
 PUMP_PROGRAM_ID = Pubkey.from_string("6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P")
 FEE_PROGRAM = Pubkey.from_string("pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ")
-FEE_RECIPIENT = Pubkey.from_string("62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV")
+FEE_RECIPIENT = Pubkey.from_string("2aSWZ3QXsNLVVBr1UB1HxSw7sqMRR2pv2qa5ohsTi5Gp")
 PUMPSWAP_GLOBAL_ACCOUNT = Pubkey.from_string("ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw")
 PUMPSWAP_EVENT_AUTHORITY = Pubkey.from_string("GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR")
 GLOBAL_VOLUME_ACCUMULATOR = Pubkey.from_string("C2aFPdENg4A2HQsmrd5rTw5TaYBX5Ku887cWjbFKtZpw")
@@ -674,7 +675,7 @@ def build_buy_instructions(params: BuildBuyParams) -> List[Instruction]:
     
     # Determine fee recipient
     if pp.protocol_fee_recipient_override is not None:
-        fee_recipient = pp.protocol_fee_recipient_override
+        fee_recipient = rotate_pump_fee_recipient(pp.protocol_fee_recipient_override)
     elif pp.is_mayhem_mode:
         fee_recipient = get_mayhem_fee_recipient_random()
     else:
