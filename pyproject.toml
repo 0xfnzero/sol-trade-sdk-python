@@ -62,6 +62,9 @@ Repository = "https://github.com/0xfnzero/sol-trade-sdk-python"
 [tool.hatch.build.targets.wheel]
 packages = ["src", "sol_trade_sdk"]
 
+[tool.hatch.build.targets.sdist]
+exclude = ["/dist-release"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 addopts = "-p no:pytest_anchorpy"
