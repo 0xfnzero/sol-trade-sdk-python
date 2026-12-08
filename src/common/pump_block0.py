@@ -3,7 +3,11 @@ from solders.pubkey import Pubkey
 
 @dataclass(frozen=True)
 class PumpBlock0Fee:
-    """Caller-maintained Global rate and intended execution slot; no hot-path RPC."""
+    """Caller-maintained Global rate and intended execution slot; no hot-path RPC.
+
+    Also supply the curve creation slot and immutable exempt creator. Missing
+    context or a zero creation slot retains legacy zero tax, not proof of exemption.
+    """
     block0_tax_bps: int
     current_slot: int
 

@@ -1544,7 +1544,7 @@ wheels = [
 
 [[package]]
 name = "sol-trade-sdk"
-version = "11.0.1"
+version = "12.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },

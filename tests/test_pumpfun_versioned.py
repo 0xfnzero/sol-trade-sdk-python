@@ -90,7 +90,7 @@ def test_block0_all_versions_and_immutable_exemption():
     curve=decode_bonding_curve_account(bytes(data))
     assert curve.created_at_slot==100 and curve.tax_exempt_creator==bytes(creator)
     assert decode_bonding_curve_account(bytes(data[:-1])) is None
-    global_data=bytearray(1104);global_data[:8]=bytes([167,232,232,177,200,108,114,127]);global_data[1096:1104]=(500).to_bytes(8,'little')
+    global_data=bytearray(1104);global_data[:8]=bytes([167,232,232,177,200,108,114,127]);global_data[1096:1104]=(100).to_bytes(8,'little')
     fee=PumpBlock0Fee.from_global_account_data(bytes(global_data),100)
     assert fee.effective_bps(100,creator,creator)==0
     assert PumpBlock0Fee(500,101).effective_bps(100,creator,payer)==0
@@ -98,7 +98,7 @@ def test_block0_all_versions_and_immutable_exemption():
         p=PumpFunParams(version=version,bonding_curve_account=get_bonding_curve_pda(mint),virtual_token_reserves=10**12,virtual_sol_reserves=30*10**9,real_token_reserves=800*10**9,token_program=TOKEN_PROGRAM_2022,creator=payer,creator_vault=creator,created_at_slot=100,tax_exempt_creator=creator)
         for buy in (True,False):
             def build(params):
-                ixs=build_buy_instructions(payer,mint,10**6,params,create_output_ata=False) if buy else build_sell_instructions(payer,mint,10**6,params)
+                ixs=build_buy_instructions(payer,mint,10**6,params,slippage_bps=50,create_output_ata=False) if buy else build_sell_instructions(payer,mint,10**6,params,slippage_bps=50)
                 return int.from_bytes(ixs[0].data[16:24],'little')
             base=build(p)
             assert build(replace(p,block0_fee=fee))<base
